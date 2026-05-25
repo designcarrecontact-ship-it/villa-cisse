@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget - Villa M. CISSE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f3f4f6; }
+        .card { transition: transform 0.2s; }
+        .card:hover { transform: translateY(-5px); }
+    </style>
+</head>
+<body class="text-gray-800 antialiased p-6 md:p-12">
+
+    <div class="max-w-6xl mx-auto">
+        <header class="bg-white rounded-2xl shadow-lg p-8 mb-8 border-t-8 border-blue-600">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900 mb-2">Devis Quantitatif et Estimatif</h1>
+                    <h2 class="text-xl text-gray-600">Projet : Construction d'une Villa - <span class="font-bold text-blue-600">M. CISSE</span></h2>
+                    <p class="text-sm text-gray-500 mt-2">Design Carne RCCM: CI-ABJ-03-2024-813-04941</p>
+                </div>
+                <div class="mt-6 md:mt-0 text-center bg-blue-50 p-6 rounded-xl border border-blue-100">
+                    <p class="text-sm font-semibold text-blue-800 uppercase tracking-wider">Total Général</p>
+                    <p class="text-4xl font-extrabold text-blue-600 mt-1">66 810 079 <span class="text-2xl">F CFA</span></p>
+                </div>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="bg-white p-8 rounded-2xl shadow-lg flex flex-col items-center justify-center">
+                <h3 class="text-xl font-bold mb-6 text-gray-700 w-full text-left border-b pb-2">Répartition du Budget</h3>
+                <div class="w-full max-w-md relative">
+                    <canvas id="budgetChart"></canvas>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <h3 class="text-xl font-bold mb-4 text-gray-700 border-b pb-2">Détails des lots</h3>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="cards-container">
+                    </div>
+            </div>
+        </div>
+        
+        <footer class="mt-12 text-center text-sm text-gray-500">
+            <p>Document généré le 23/03/2026 - Cocody Angre Rue L88, Abidjan</p>
+        </footer>
+    </div>
+
+    <script>
+        // Données extraites du document
+        const budgetData = [
+            { label: 'Gros Œuvres', value: 26861108, color: '#3b82f6' },
+            { label: 'Menuiserie Alu, Ferronerie', value: 10432678, color: '#ef4444' },
+            { label: 'Plomberie Sanitaire', value: 4245690, color: '#10b981' },
+            { label: 'Electricité', value: 4578588, color: '#f59e0b' },
+            { label: 'Menuiserie - Quincaillerie', value: 7765213, color: '#8b5cf6' },
+            { label: 'Carrelage, Peinture, Jardinerie', value: 12926802, color: '#ec4899' }
+        ];
+
+        // Formatage des nombres en F CFA
+        const formatCFA = (number) => {
+            return new Intl.NumberFormat('fr-FR').format(number) + ' CFA';
+        };
+
+        // Génération des cartes de détails
+        const cardsContainer = document.getElementById('cards-container');
+        budgetData.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'card bg-white p-5 rounded-xl shadow border-l-4 flex flex-col justify-between';
+            card.style.borderLeftColor = item.color;
+            card.innerHTML = `
+                <p class="text-sm font-medium text-gray-500 mb-1 leading-tight">${item.label}</p>
+                <p class="text-lg font-bold text-gray-800">${formatCFA(item.value)}</p>
+            `;
+            cardsContainer.appendChild(card);
+        });
+
+        // Configuration du graphique Chart.js
+        const ctx = document.getElementById('budgetChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: budgetData.map(d => d.label),
+                datasets: [{
+                    data: budgetData.map(d => d.value),
+                    backgroundColor: budgetData.map(d => d.color),
+                    borderWidth: 2,
+                    borderColor: '#ffffff',
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { padding: 20, font: { family: "'Segoe UI', sans-serif" } }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.label || '';
+                                if (label) { label += ': '; }
+                                if (context.parsed !== null) {
+                                    label += new Intl.NumberFormat('fr-FR').format(context.parsed) + ' CFA';
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
